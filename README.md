@@ -76,3 +76,9 @@ To run this project locally, follow these steps:
 
 The application uses a `SECRET_KEY` for session management. For local development, a default key is provided. 
 For production, this should be set as an environment variable.
+
+Clearing the cache requires an `ADMIN_TOKEN` environment variable; without it, `/admin/clear-cache` returns 404. To clear the cache:
+
+```bash
+curl -X POST -H "Authorization: Bearer $ADMIN_TOKEN" https://mlb.up.railway.app/admin/clear-cache
+```
