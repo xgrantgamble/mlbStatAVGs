@@ -3,6 +3,8 @@ import os
 
 class Config:
     SECRET_KEY = os.environ.get('SECRET_KEY', 'a-super-secret-key')
+    # Required by /admin/clear-cache; the route is disabled when unset
+    ADMIN_TOKEN = os.environ.get('ADMIN_TOKEN')
     SEND_FILE_MAX_AGE_DEFAULT = 0
     TEMPLATES_AUTO_RELOAD = True
     

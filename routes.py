@@ -4,10 +4,11 @@
 Flask routes for the MLB Stats Tracker application.
 """
 
+import hmac
 import logging
 from datetime import datetime
 import pytz
-from flask import Blueprint, render_template, session, redirect, url_for, request, jsonify
+from flask import Blueprint, render_template, session, redirect, url_for, request, jsonify, abort, current_app
 from typing import Dict, Any
 
 from mlb_api import MLBStatsAPI
@@ -126,7 +127,14 @@ def reset_favorites():
     return redirect(url_for('main.home'))
 
 
-@main_bp.route('/admin/clear-cache')
+@main_bp.route('/admin/clear-cache', methods=['POST'])
 def clear_cache():
+    """Clears the Redis cache. Requires 'Authorization: Bearer <ADMIN_TOKEN>'."""
+    token = current_app.config.get('ADMIN_TOKEN')
+    if not token:
+        abort(404)  # Disabled until a token is configured
+    supplied = request.headers.get('Authorization', '')
+    if not hmac.compare_digest(supplied.encode(), f"Bearer {token}".encode()):
+        abort(401)
     cache.clear()
     return "Cache has been cleared!"
